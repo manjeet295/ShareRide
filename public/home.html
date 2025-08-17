@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlaBlaCar - Home</title>
+  <link rel="stylesheet" href="./css/home.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="home.html" class="logo">BlaBlaCar</a>
+      <ul class="nav-links" id="navLinks">
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero fade-in">
+    <div class="container">
+      <h1>Share rides, save money</h1>
+      <p>Join millions of people who share rides and make travel more affordable, social and sustainable.</p>
+      <div class="hero-buttons">
+        <a href="#" class="btn btn-primary">🔍 Find a ride</a>
+        <a href="#" class="btn btn-secondary">➕ Offer a ride</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="container mt-2">
+    <div class="grid grid-3">
+      <div class="card fade-in text-center">
+        <div style="font-size: 3rem; color: #667eea;">👥</div>
+        <h3>Join the community</h3>
+        <p class="text-muted">Connect with millions of travelers worldwide and make new friends.</p>
+      </div>
+      <div class="card fade-in text-center">
+        <div style="font-size: 3rem; color: #667eea;">💸</div>
+        <h3>Save money</h3>
+        <p class="text-muted">Split travel costs and make your trips more affordable.</p>
+      </div>
+      <div class="card fade-in text-center">
+        <div style="font-size: 3rem; color: #667eea;">🌱</div>
+        <h3>Go green</h3>
+        <p class="text-muted">Reduce your carbon footprint by sharing rides.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container mt-2">
+    <div class="card fade-in">
+      <h2 class="text-center mb-2">How it works</h2>
+      <div class="grid grid-2">
+        <div><h4>🔍 1. Search for a ride</h4><p class="text-muted">Enter your destination and travel date.</p></div>
+        <div><h4>💳 2. Book and pay</h4><p class="text-muted">Choose your ride and pay securely.</p></div>
+        <div><h4>🚗 3. Meet and travel</h4><p class="text-muted">Meet your driver and enjoy your journey.</p></div>
+        <div><h4>⭐ 4. Rate and review</h4><p class="text-muted">Share your experience with others.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? match[2] : null;
+    }
+
+    const token = getCookie("token");
+    const navLinks = document.getElementById("navLinks");
+
+    if(token){
+      navLinks.innerHTML = `
+        <li><a href="#">Find a ride</a></li>
+        <li><a href="#" class="btn-primary">Offer a ride</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="/logout">Logout</a></li>
+      `;
+    }
+    else {
+      navLinks.innerHTML = `
+        <li><a href="#">Find a ride</a></li>
+        <li><a href="#" class="btn-primary">Offer a ride</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html">Signup</a></li>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | MyApp</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .form-container {
+      width: 100%;
+      max-width: 500px;
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      padding: 2rem;
+      background: #fff;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .btn-primary {
+      background: #667eea;
+      border: none;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+    .btn-primary:hover {
+      background: #5563d6;
+    }
+    a {
+      color: #667eea;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="fade-in">
+    <div class="form-container">
+      <div class="card">
+        <h2 class="text-center mb-3" style="color: #444; font-weight: 700;">
+          👤 Join MyApp
+        </h2>
+
+        <!-- Registration Form -->
+        <form action="/register" method="POST" id="registerForm">
+          <!-- Full Name -->
+          <div class="form-group mb-3">
+            <label for="name" class="fw-semibold">👤 Full name</label>
+            <input 
+              type="text" 
+              id="name"
+              name="name" 
+              class="form-control" 
+              placeholder="Enter your full name"
+              required
+            >
+          </div>
+
+          <!-- Email -->
+          <div class="form-group mb-3">
+            <label for="email" class="fw-semibold">📧 Email address</label>
+            <input 
+              type="email" 
+              id="email"
+              name="email" 
+              class="form-control" 
+              placeholder="Enter your email"
+              required
+            >
+          </div>
+
+          <!-- Phone (optional) -->
+          <div class="form-group mb-3">
+            <label for="phone" class="fw-semibold">📞 Phone number (optional)</label>
+            <input 
+              type="tel" 
+              id="phone"
+              name="phone" 
+              class="form-control" 
+              placeholder="Enter your phone number"
+            >
+          </div>
+
+          <!-- Password -->
+          <div class="form-group mb-4">
+            <label for="password" class="fw-semibold">🔒 Password</label>
+            <input 
+              type="password" 
+              id="password"
+              name="password" 
+              class="form-control" 
+              placeholder="Create a strong password"
+              required
+            >
+          </div>
+
+          <!-- Submit -->
+          <div class="text-center">
+            <button type="submit" class="btn btn-primary fw-bold py-2" style="min-width: 200px;">
+              🚀 Create account
+            </button>
+          </div>
+        </form>
+
+        <!-- Message -->
+        <div id="message" class="text-center mt-3"></div>
+
+        <!-- Login Link -->
+        <div class="text-center mt-3">
+          <p class="text-muted">
+            Already have an account? 
+            <a href="/login.html">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const messageDiv = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); // stop form reload
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const phone = document.getElementById("phone").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name, email, phone, password })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          messageDiv.innerHTML = `<p class="text-success fw-bold">${data.message}</p>`;
+          form.reset();
+          setTimeout(() => {
+            window.location.href = "/login.html";
+          }, 1500);
+        } else {
+          messageDiv.innerHTML = `<p class="text-danger fw-bold">${data.error || "Registration failed"}</p>`;
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        messageDiv.innerHTML = `<p class="text-danger fw-bold">Something went wrong!</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

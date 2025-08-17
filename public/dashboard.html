@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlaBlaCar - Dashboard</title>
+  <link rel="stylesheet" href="./css/home.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="home.html" class="logo">BlaBlaCar</a>
+      <ul class="nav-links">
+        <li><a href="#">Find a ride</a></li>
+        <li><a href="#" class="btn-primary">Offer a ride</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Dashboard -->
+  <div class="fade-in container">
+    <h1 class="text-center">Dashboard</h1>
+    <p class="text-center" style="font-size: 100px;">Welcome, <span id="username">User</span>!</p>
+  </div>
+
+  <script>
+    fetch('/me', { credentials: 'include' })
+      .then(res => {
+        if (!res.ok) throw new Error('Not logged in');
+        return res.json();
+      })
+      .then(data => {
+        // Use 'name' because backend sends it as 'name'
+        document.getElementById('username').textContent = data.name;
+      })
+      .catch(err => {
+        console.log(err);
+        document.getElementById('username').textContent = 'User';
+      });
+  </script>
+</body>
+</html>
