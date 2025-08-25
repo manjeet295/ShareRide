@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1756042606399,
+    "driverId": 1756042509240,
+    "driverName": "ankit",
+    "from": "ynr",
+    "to": "pkl",
+    "date": "2025-08-31",
+    "time": "21:00",
+    "seats": 4,
+    "availableSeats": 3,
+    "price": 200,
+    "description": "",
+    "bookings": [
+      {
+        "id": 1756042985743,
+        "passengerId": 1756042362863,
+        "passengerName": "manjeet",
+        "seats": 1,
+        "bookedAt": "2025-08-24T13:43:05.743Z",
+        "status": "confirmed"
+      }
+    ],
+    "status": "active",
+    "createdAt": "2025-08-24T13:36:46.399Z"
+  }
+]

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Ride - ShareRide</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/home.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="home.html" class="logo">ShareRide</a>
+      <ul class="nav-links">
+        <li><a href="find-ride.html">Find a ride</a></li>
+        <li><a href="post-ride.html" class="btn-primary">Offer a ride</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <div class="fade-in container mt-4">
+    <div class="row">
+      <div class="col-12">
+        <h1 class="text-center mb-4">🚗 Offer a Ride</h1>
+        <p class="text-center text-muted mb-4">Create a new ride and help others travel</p>
+      </div>
+    </div>
+
+
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Create New Ride</h5>
+          </div>
+          <div class="card-body">
+            <form id="createRideForm">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="rideFrom" class="form-label">From</label>
+                  <input type="text" class="form-control" id="rideFrom" placeholder="e.g., Delhi" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="rideTo" class="form-label">To</label>
+                  <input type="text" class="form-control" id="rideTo" placeholder="e.g., Mumbai" required>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="rideDate" class="form-label">Date</label>
+                  <input type="date" class="form-control" id="rideDate" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="rideTime" class="form-label">Time</label>
+                  <input type="time" class="form-control" id="rideTime" required>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="rideSeats" class="form-label">Available Seats</label>
+                  <input type="number" class="form-control" id="rideSeats" placeholder="1-8 seats" min="1" max="8" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="ridePrice" class="form-label">Price per Seat (₹)</label>
+                  <input type="number" class="form-control" id="ridePrice" placeholder="e.g., 500" min="1" step="0.01" required>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="rideDescription" class="form-label">Additional Details (Optional)</label>
+                <textarea class="form-control" id="rideDescription" placeholder="Any additional information about the ride..." rows="3"></textarea>
+              </div>
+              <div class="d-grid">
+                <button type="submit" class="btn btn-success btn-lg">🚗 Create Ride</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>📋 My Rides</h5>
+          </div>
+          <div class="card-body" id="myRides">
+            <p class="text-muted">Loading your rides...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+
+    async function initPage() {
+      try {
+        const res = await fetch('/me', { credentials: 'include' });
+        if (!res.ok) throw new Error('Not logged in');
+        
+        currentUser = await res.json();
+        
+        if (currentUser.role !== 'driver') {
+          alert('Only drivers can offer rides. Redirecting to dashboard...');
+          window.location.href = '/dashboard.html';
+          return;
+        }
+        
+        loadMyRides();
+        setMinimumDate();
+        
+      } catch (err) {
+        console.log(err);
+        alert('Please login to offer rides.');
+        window.location.href = '/login.html';
+      }
+    }
+
+    function setMinimumDate() {
+      const today = new Date().toISOString().split('T')[0];
+      const rideDate = document.getElementById('rideDate');
+      if (rideDate) rideDate.min = today;
+    }
+
+    // Load driver's rides
+    async function loadMyRides() {
+      try {
+        const res = await fetch('/my-rides', { credentials: 'include' });
+        const rides = await res.json();
+        
+        const container = document.getElementById('myRides');
+        if (rides.length === 0) {
+          container.innerHTML = '<p class="text-muted">No rides created yet. Create one above!</p>';
+          return;
+        }
+        
+        container.innerHTML = rides.map(ride => `
+          <div class="border rounded p-3 mb-3">
+            <h6>${ride.from} → ${ride.to}</h6>
+            <p class="mb-1"><strong>Date:</strong> ${ride.date} at ${ride.time}</p>
+            <p class="mb-1"><strong>Seats:</strong> ${ride.availableSeats}/${ride.seats} available</p>
+            <p class="mb-1"><strong>Price:</strong> ₹${ride.price} per seat</p>
+            <p class="mb-1"><strong>Bookings:</strong> ${ride.bookings.length}</p>
+            ${ride.bookings.length > 0 ? `
+              <div class="mt-2">
+                <small><strong>Passengers:</strong></small>
+                ${ride.bookings.map(booking => `
+                  <div class="ms-2"><small>• ${booking.passengerName} (${booking.seats} seats)</small></div>
+                `).join('')}
+              </div>
+            ` : ''}
+            <button class="btn btn-sm btn-danger mt-2" onclick="deleteRide('${ride._id}')">Delete Ride</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading rides:', err);
+        const container = document.getElementById('myRides');
+        container.innerHTML = '<p class="text-danger">Error loading your rides. Please refresh the page.</p>';
+      }
+    }
+
+    document.getElementById('createRideForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const from = document.getElementById('rideFrom').value.trim();
+      const to = document.getElementById('rideTo').value.trim();
+      const date = document.getElementById('rideDate').value;
+      const time = document.getElementById('rideTime').value;
+      const seats = parseInt(document.getElementById('rideSeats').value);
+      const price = parseFloat(document.getElementById('ridePrice').value);
+      const description = document.getElementById('rideDescription').value.trim();
+      
+
+      if (!from || !to || !date || !time || !seats || !price) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+      
+      if (seats < 1 || seats > 8) {
+        alert('Seats must be between 1 and 8.');
+        return;
+      }
+      
+      if (price < 1) {
+        alert('Price must be at least ₹1.');
+        return;
+      }
+      
+      const selectedDate = new Date(date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < today) {
+        alert('Please select a future date.');
+        return;
+      }
+      
+      const rideData = {
+        from, to, date, time, seats, price, description
+      };
+      
+      try {
+        const res = await fetch('/rides', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(rideData)
+        });
+        
+        const result = await res.json();
+        
+        if (result.success) {
+          alert('Ride created successfully!');
+          document.getElementById('createRideForm').reset();
+          loadMyRides();
+          document.getElementById('myRides').scrollIntoView({ behavior: 'smooth' });
+        } else {
+          alert('Error creating ride: ' + result.error);
+        }
+      } catch (err) {
+        console.error('Error creating ride:', err);
+        alert('Error creating ride. Please try again.');
+      }
+    });
+
+    async function deleteRide(rideId) {
+      try {
+        const res = await fetch(`/rides/${rideId}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        
+        const result = await res.json();
+        
+        if (result.success) {
+          alert('Ride deleted successfully!');
+          loadMyRides();
+        } else {
+          alert('Error deleting ride: ' + result.error);
+        }
+      } catch (err) {
+        console.error('Error deleting ride:', err);
+        alert('Error deleting ride. Please try again.');
+      }
+    }
+
+    initPage();
+  </script>
+</body>
+</html>

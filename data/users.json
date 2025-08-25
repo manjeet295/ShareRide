@@ -19,5 +19,21 @@
     "email": "abc@gmail.com",
     "phone": "",
     "password": "$2b$10$hPX8NHDgu76Sac7NhyHvYuNsy8dqtZkBsAwemcPLpnkUryORKqVp2"
+  },
+  {
+    "id": 1756042362863,
+    "name": "manjeet",
+    "email": "asdf@gmail.com",
+    "phone": "",
+    "password": "$2b$10$E6xzUANY9qsOup4EbtJQI.r3wI3NGyNDnD4RCqz3NizluvoxZI69.",
+    "role": "customer"
+  },
+  {
+    "id": 1756042509240,
+    "name": "ankit",
+    "email": "an@gmail.com",
+    "phone": "",
+    "password": "$2b$10$J0Q8A1kLUc06ZOHcgB4vA.qLTYGcrPWmwAD73cDTrQM2qnkYU42AK",
+    "role": "driver"
   }
 ]
